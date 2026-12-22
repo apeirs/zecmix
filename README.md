@@ -43,7 +43,7 @@ IP's wallet is about this old and syncs at these times". For transparent
 address queries it learns "this IP owns these addresses". Shielded crypto
 cannot fix that, because it is metadata about the connection.
 
-ZecHub's [issue #2219](https://github.com/ZecHub/zechub/issues/2219)
+ZecHub's issue #2219
 ("Routing Zcash Wallet Traffic Over the Nym Mixnet") proposes a guide on
 system-level setup for exactly this gap. `zecmix` is a tool for the job: a
 single command that puts a wallet's lightwalletd traffic on the mixnet without
@@ -82,8 +82,8 @@ a VPN, a system-wide proxy, or a server run by anyone.
   not open hundreds of streams. If the connection dies, the next call opens a
   new one (a new client and exit).
 - **No local DNS.** The server name is passed to nymdial unresolved, and
-  nymdial resolves it with DNS-over-HTTPS through its tunnel (Quad9, Mullvad,
-  Cloudflare at pinned IPs). The gRPC client uses the `passthrough` resolver on
+  nymdial resolves it with DNS-over-HTTPS through its tunnel (Quad9, then
+  Cloudflare, at pinned IPs). The gRPC client uses the `passthrough` resolver on
   purpose, because gRPC's default `dns` resolver would look the name up
   locally. (On `--transport socks5`, `--dns doh` does DoH through the SOCKS
   stream and `--dns exit` hands the name to the exit.)
