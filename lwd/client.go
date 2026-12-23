@@ -10,10 +10,12 @@ import (
 	"fmt"
 	"net"
 	"net/url"
+	"time"
 
 	"github.com/apeirs/zecmix/mixnet"
 	"github.com/apeirs/zecmix/walletrpc"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/backoff"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 )
@@ -48,6 +50,11 @@ type Options struct {
 // MaxMsgSize: compact blocks from the 2022-2023 sandblasting era can be large.
 const MaxMsgSize = 64 << 20
 
+// connectTimeout is how long gRPC may take to open the connection. Its default
+// is 20 s, but a mixnet dial also picks and checks an exit, which can take
+// longer; the default then cut good connections off while still dialing.
+const connectTimeout = 90 * time.Second
+
 // Dial returns a gRPC client for server ("host:port") whose single HTTP/2
 // connection runs inside a SOCKS5 stream through the Nym mixnet, with TLS end
 // to end to the server.
@@ -74,6 +81,7 @@ func Dial(d *mixnet.Dialer, server string, opt Options) (*grpc.ClientConn, walle
 			return d.DialContext(ctx, "tcp", a)
 		}),
 		grpc.WithTransportCredentials(creds),
+		grpc.WithConnectParams(grpc.ConnectParams{Backoff: backoff.DefaultConfig, MinConnectTimeout: connectTimeout}),
 		grpc.WithDefaultCallOptions(grpc.MaxCallRecvMsgSize(MaxMsgSize)),
 		grpc.WithUserAgent("zecmix"),
 	)

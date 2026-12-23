@@ -98,7 +98,8 @@ a VPN, a system-wide proxy, or a server run by anyone.
 
 ### How Nym is used
 
-- **nymdial (default):** `nym-sdk` 1.21.6 + `nym-smolmix` 1.21.6. Each process
+- **nymdial (default):** `nym-sdk` + `nym-smolmix` (nymdial 0.2.0 pins the nym
+  commit with the tunnel-stall fix, nymtech/nym#7416). Each process
   is an ephemeral `MixnetClient` with an `IpMixStream` to the exit's IP Packet
   Router, and smoltcp on top. The IPR answers through reply SURBs, so it never
   learns the client's Nym address. The exit list comes from the nym-api
@@ -127,7 +128,7 @@ Linux or macOS (the nymdial transport uses a Unix socketpair).
 # 1. zecmix (Go 1.26+)
 go install github.com/apeirs/zecmix/cmd/zecmix@latest
 
-# 2. nymdial (Rust 1.85+); zecmix finds it on PATH, or --nymdial PATH / $ZECMIX_NYMDIAL
+# 2. nymdial (Rust 1.94+); zecmix finds it on PATH, or --nymdial PATH / $ZECMIX_NYMDIAL
 cargo install --git https://github.com/apeirs/nymdial
 
 # 3. Check: which IP does a server see? It should be the exit nymdial used.
@@ -365,9 +366,10 @@ timing correlation much harder than with a plain proxy or VPN.
 - **Bootstrap metadata.** nymdial (and `zecmix nym setup` and `ip`) query the
   public Nym API directly for the exit list and topology, just as
   `nym-socks5-client` does. That reveals Nym use, nothing about Zcash.
-- **Tunnel stalls (nym-sdk 1.21.6).** An IP Packet Router tunnel can stop
-  receiving after one lost reply frame (nym-sdk's in-order `MixnetStream`; see
-  the nymdial README). The gateway's HTTP/2 pings notice a dead upstream
+- **Tunnel stalls (nymdial 0.1.0, nym-sdk up to 4.0.0).** An IP Packet Router
+  tunnel stopped receiving after one lost reply frame. nymdial 0.2.0 has the
+  upstream fix; lost frames now cost a short pause, and single requests can
+  still fail (see the nymdial README). The gateway's HTTP/2 pings notice a dead upstream
   connection within about 75 s and the next call opens a new one; a call
   in flight on the stalled connection fails.
 - **The local hop.** Wallet to gateway is plaintext on loopback by default.
